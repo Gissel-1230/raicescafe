@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>POS - Raíces Café</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo-area">
+        <h2>Raíces Café</h2>
+        <span class="subtitle">Barra de Especialidad</span>
+      </div>
+      <div class="header-actions">
+        <div class="btn-gasto" onclick="registrarGasto()">- Gasto</div>
+        <div class="caja-status" onclick="generarCorteDeCaja()">
+          Corte de Caja
+        </div>
+      </div>
+    </header>
+
+    <div class="pos-container">
+      <div class="menu-section">
+        <div class="categories" id="categories-container"></div>
+        <div class="products-grid" id="products-grid"></div>
+      </div>
+
+      <div class="ticket-section" id="ticket-section">
+        <div class="close-ticket-btn" onclick="toggleCart()">Cerrar ✕</div>
+        <div class="ticket-header">Cuenta Actual</div>
+        <div class="promo-alert" id="promo-alert">
+          ¡Promoción 3x2 en Latte aplicada!
+        </div>
+        <div class="ticket-items" id="ticket-items">
+          <div class="empty-cart-msg">No hay productos en la cuenta</div>
+        </div>
+        <div class="totals-section">
+          <div class="total-row">
+            <span>Total:</span><span id="total-price">$0.00</span>
+          </div>
+          <div class="pay-buttons">
+            <button class="pay-btn btn-tarjeta" onclick="cobrar('Tarjeta')">
+              Cobrar con Tarjeta
+            </button>
+            <div class="pay-row">
+              <button class="pay-btn btn-efectivo" onclick="cobrar('Efectivo')">
+                Efectivo
+              </button>
+              <button
+                class="pay-btn btn-transfer"
+                onclick="cobrar('Transferencia')"
+              >
+                Transfer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-cart-btn" onclick="toggleCart()">
+      Ver Cuenta (<span id="cart-count">0</span>)
+    </div>
+
+    <div class="modal-overlay" id="extras-modal">
+      <div class="modal-content">
+        <h3>Agregar Extras (+$15 c/u)</h3>
+        <p class="modal-subtitle">Selecciona los complementos</p>
+        <div class="extras-grid">
+          <button class="extra-btn" onclick="toggleExtra(this, 'Chocolate')">
+            Chocolate
+          </button>
+          <button class="extra-btn" onclick="toggleExtra(this, 'Moka')">
+            Moka
+          </button>
+          <button
+            class="extra-btn"
+            onclick="toggleExtra(this, 'Base de espresso')"
+          >
+            Base espresso
+          </button>
+          <button
+            class="extra-btn"
+            onclick="toggleExtra(this, 'Sunset/cold brew')"
+          >
+            Sunset/cold brew
+          </button>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeModal('extras-modal')">
+            Cancelar
+          </button>
+          <button class="btn-add" onclick="confirmProduct()">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="dessert-modal">
+      <div class="modal-content">
+        <h3>Agregar Postre Manual</h3>
+        <p class="modal-subtitle">Postres de Mariana (Comisión $10)</p>
+        <div class="input-group">
+          <input
+            type="text"
+            id="postre-nombre"
+            placeholder="Nombre del postre (Ej. Pay de Limón)"
+            autocomplete="off"
+          />
+          <input
+            type="number"
+            id="postre-precio"
+            placeholder="Precio de venta ($)"
+            min="1"
+          />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-cancel" onclick="closeModal('dessert-modal')">
+            Cancelar
+          </button>
+          <button class="btn-add" onclick="confirmManualDessert()">
+            Agregar a Cuenta
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="corte-modal">
+      <div class="modal-content corte-content">
+        <h3>Corte de Caja Diario</h3>
+        <p class="modal-subtitle">Resumen de ventas y comisiones</p>
+
+        <div class="corte-grid">
+          <div class="corte-card">
+            <h4>Ingresos por Método</h4>
+            <div class="corte-row">
+              <span>Efectivo:</span> <span id="corte-efectivo">$0.00</span>
+            </div>
+            <div class="corte-row">
+              <span>Transferencia:</span> <span id="corte-transfer">$0.00</span>
+            </div>
+            <div class="corte-row">
+              <span>Tarjeta:</span> <span id="corte-tarjeta">$0.00</span>
+            </div>
+            <div class="corte-row total-highlight">
+              <span>Total Ingresos:</span>
+              <span id="corte-total-ventas">$0.00</span>
+            </div>
+          </div>
+
+          <div class="corte-card productos-card">
+            <h4>Artículos Vendidos</h4>
+            <div
+              id="corte-lista-productos"
+              class="lista-productos-scroll"
+            ></div>
+          </div>
+
+          <div class="corte-card proveedor-card">
+            <h4>Postres Mariana</h4>
+            <div class="corte-row">
+              <span>Postres vendidos:</span>
+              <span id="corte-postres-qty">0</span>
+            </div>
+            <div class="corte-row">
+              <span>Venta bruta:</span>
+              <span id="corte-postres-bruto">$0.00</span>
+            </div>
+            <div class="corte-row highlight-raices">
+              <span>Comisión Raíces:</span>
+              <span id="corte-comision">+$0.00</span>
+            </div>
+            <div class="corte-row highlight-mariana">
+              <span>Pago a Mariana:</span>
+              <span id="corte-pago-mariana">$0.00</span>
+            </div>
+          </div>
+
+          <div class="corte-card caja-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 2px solid var(--border);
+                padding-bottom: 5px;
+                margin-bottom: 10px;
+              "
+            >
+              <h4 style="border: none; margin: 0; padding: 0">
+                Efectivo en Cajón
+              </h4>
+              <button
+                onclick="registrarGasto()"
+                style="
+                  background: var(--danger);
+                  color: white;
+                  border: none;
+                  padding: 4px 8px;
+                  border-radius: 4px;
+                  cursor: pointer;
+                  font-size: 11px;
+                  font-weight: bold;
+                "
+              >
+                - Retirar Gasto
+              </button>
+            </div>
+            <div class="corte-row">
+              <span>Fondo Inicial:</span> <span>$500.00</span>
+            </div>
+            <div class="corte-row">
+              <span>+ Ventas Efectivo:</span>
+              <span id="corte-efectivo-cajon">$0.00</span>
+            </div>
+            <div class="corte-row" style="color: var(--danger)">
+              <span>- Gastos (Retiros):</span>
+              <span id="corte-gastos">-$0.00</span>
+            </div>
+            <div class="corte-row total-highlight">
+              <span>Efectivo Esperado:</span>
+              <span id="corte-efectivo-esperado">$0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions" style="margin-top: 20px">
+          <button class="btn-cancel" onclick="closeModal('corte-modal')">
+            Cerrar
+          </button>
+          <button
+            class="btn-add"
+            onclick="alert('Turno cerrado. Se imprimiría ticket de corte.')"
+          >
+            Cerrar Turno
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
